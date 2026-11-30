@@ -106,6 +106,11 @@ static CGFloat const kEmotionViewHeight = 232;
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     self.navigationController.interactivePopGestureRecognizer.enabled = NO;
+#ifdef IOS26_SDK_ALLOWED
+    if (@available(iOS 26.0, *)) {
+        self.navigationController.interactiveContentPopGestureRecognizer.enabled = NO;
+    }
+#endif
 }
 
 - (void)viewWillDisappear:(BOOL)animated {
@@ -115,6 +120,11 @@ static CGFloat const kEmotionViewHeight = 232;
 
 - (void)removeFromParentViewController {
     self.navigationController.interactivePopGestureRecognizer.enabled = YES;
+#ifdef IOS26_SDK_ALLOWED
+    if (@available(iOS 26.0, *)) {
+        self.navigationController.interactiveContentPopGestureRecognizer.enabled = YES;
+    }
+#endif
     [super removeFromParentViewController];
 }
 
@@ -182,16 +192,11 @@ static CGFloat const kEmotionViewHeight = 232;
 
 - (void)keyboardWillChangeFrameWithUserInfo:(QMUIKeyboardUserInfo *)keyboardUserInfo {
     __weak __typeof(self)weakSelf = self;
-    [QMUIKeyboardManager handleKeyboardNotificationWithUserInfo:keyboardUserInfo showBlock:^(QMUIKeyboardUserInfo *keyboardUserInfo) {
-        [QMUIKeyboardManager animateWithAnimated:YES keyboardUserInfo:keyboardUserInfo animations:^{
-            CGFloat distanceFromBottom = keyboardUserInfo.isFloatingKeyboard ? 0 : [QMUIKeyboardManager distanceFromMinYToBottomInView:weakSelf.view keyboardRect:keyboardUserInfo.endFrame];
-            weakSelf.containerView.transform = CGAffineTransformMakeTranslation(0, - distanceFromBottom - CGRectGetHeight(weakSelf.containerView.bounds));
-        } completion:NULL];
-    } hideBlock:^(QMUIKeyboardUserInfo *keyboardUserInfo) {
+    [keyboardUserInfo performInView:self.view animated:YES showBlock:^(__kindof UIView * _Nonnull aView, QMUIKeyboardUserInfo * _Nonnull aUserInfo, CGFloat aKeyboardHeight) {
+        weakSelf.containerView.transform = CGAffineTransformMakeTranslation(0, - aKeyboardHeight - CGRectGetHeight(weakSelf.containerView.bounds));
+    } hideBlock:^(__kindof UIView * _Nonnull aView, QMUIKeyboardUserInfo * _Nonnull aUserInfo, CGFloat aKeyboardHeight) {
         [weakSelf hide];
-        [QMUIKeyboardManager animateWithAnimated:YES keyboardUserInfo:keyboardUserInfo animations:^{
-            weakSelf.containerView.transform = CGAffineTransformIdentity;
-        } completion:NULL];
+        weakSelf.containerView.transform = CGAffineTransformIdentity;
     }];
 }
 
@@ -203,6 +208,7 @@ static CGFloat const kEmotionViewHeight = 232;
 @property(nonatomic, strong) UIView *toolbarView;
 @property(nonatomic, strong) QMUITextField *toolbarTextField;
 @property(nonatomic, strong) QMUIButton *faceButton;
+@property(nonatomic, strong) CALayer *bottomMaskLayer;
 
 @property(nonatomic, strong) QDKeyboardCustomViewController *customViewController;
 
@@ -263,19 +269,6 @@ static CGFloat const kEmotionViewHeight = 232;
     self.toolbarTextField.backgroundColor = nil;
     [self.toolbarView addSubview:self.toolbarTextField];
     
-    __weak __typeof(self)weakSelf = self;
-    self.toolbarTextField.qmui_keyboardWillChangeFrameNotificationBlock = ^(QMUIKeyboardUserInfo *keyboardUserInfo) {
-        if (!weakSelf.faceButton.isSelected) {
-            [QMUIKeyboardManager handleKeyboardNotificationWithUserInfo:keyboardUserInfo showBlock:^(QMUIKeyboardUserInfo *keyboardUserInfo) {
-                [weakSelf showToolbarViewWithKeyboardUserInfo:keyboardUserInfo];
-            } hideBlock:^(QMUIKeyboardUserInfo *keyboardUserInfo) {
-                [weakSelf hideToolbarViewWithKeyboardUserInfo:keyboardUserInfo];
-            }];
-        } else {
-            [weakSelf showToolbarViewWithKeyboardUserInfo:nil];
-        }
-    };
-    
     _faceButton = [[QMUIButton alloc] init];
     self.faceButton.titleLabel.font = UIFontMake(16);
     self.faceButton.qmui_outsideEdge = UIEdgeInsetsMake(-12, -12, -12, -12);
@@ -285,11 +278,23 @@ static CGFloat const kEmotionViewHeight = 232;
     [self.faceButton addTarget:self action:@selector(handleFaceButtonEvent:) forControlEvents:UIControlEventTouchUpInside];
     [self.toolbarView addSubview:self.faceButton];
     
+    _bottomMaskLayer = CALayer.layer;
+    [self.bottomMaskLayer qmui_removeDefaultAnimations];
+    self.bottomMaskLayer.backgroundColor = self.toolbarView.backgroundColor.CGColor;
+    [self.toolbarView.layer addSublayer:self.bottomMaskLayer];
+    
     self.emotionInputManager = [[QMUIEmotionInputManager alloc] init];
     self.emotionInputManager.boundTextField = self.toolbarTextField;
     self.emotionInputManager.emotionView.qmui_borderPosition = QMUIViewBorderPositionTop;
     self.emotionInputManager.emotionView.emotions = [QDUIHelper qmuiEmotions];
     [self.view addSubview:self.emotionInputManager.emotionView];
+    
+    __weak __typeof(self)weakSelf = self;
+    self.qmui_keyboardShowAnimationBlock = ^(__kindof UIView * _Nonnull aView, QMUIKeyboardUserInfo * _Nonnull aUserInfo, CGFloat aKeyboardHeight) {
+        __strong __typeof(weakSelf)strongSelf = weakSelf;
+        [strongSelf layoutToolbar];
+    };
+    self.qmui_keyboardHideAnimationBlock = self.qmui_keyboardShowAnimationBlock;
 }
 
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations {
@@ -317,17 +322,6 @@ static CGFloat const kEmotionViewHeight = 232;
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    self.toolbarView.qmui_frameApplyTransform = CGRectFlatMake(0, CGRectGetHeight(self.view.bounds), CGRectGetWidth(self.view.bounds), kToolbarHeight);
-    
-    CGFloat textFieldInset = 8;
-    CGFloat textFieldHeight = kToolbarHeight - textFieldInset * 2;
-    CGFloat emotionRight = 12;
-    
-    self.faceButton.frame = CGRectSetXY(self.faceButton.frame, CGRectGetWidth(self.toolbarView.bounds) - CGRectGetWidth(self.faceButton.bounds) - emotionRight, CGFloatGetCenter(CGRectGetHeight(self.toolbarView.bounds), CGRectGetHeight(self.faceButton.bounds)));
-    
-    CGFloat textFieldWidth = CGRectGetMinX(self.faceButton.frame) - textFieldInset * 2;
-    self.toolbarTextField.frame = CGRectFlatMake(textFieldInset, textFieldInset, textFieldWidth, textFieldHeight);
-    
     CGFloat contentLabelInsetVertical = 30;
     CGFloat contentLabelInsetHorizontal = 20;
     CGFloat buttonSectionInset = 40;
@@ -352,10 +346,33 @@ static CGFloat const kEmotionViewHeight = 232;
     
     self.writeReviewButton.frame = CGRectSetXY(self.writeReviewButton.frame, CGFloatGetCenter(CGRectGetWidth(self.view.bounds), CGRectGetWidth(self.writeReviewButton.bounds)), CGRectGetMaxY(self.commentButton.frame) + buttonSpacing);
     
-    if (self.emotionInputManager.emotionView) {
-        CGRect emotionViewRect = CGRectMake(0, CGRectGetHeight(self.view.bounds), CGRectGetWidth(self.view.bounds), kEmotionViewHeight);
-        self.emotionInputManager.emotionView.frame = CGRectApplyAffineTransformWithAnchorPoint(emotionViewRect, self.emotionInputManager.emotionView.transform, self.emotionInputManager.emotionView.layer.anchorPoint);
+    [self layoutToolbar];
+}
+
+- (void)layoutToolbar {
+    BOOL keyboardVisible = self.qmui_keyboardVisible;
+    BOOL emotionVisible = self.faceButton.selected;
+    CGFloat toolbarBottom = CGRectGetHeight(self.view.bounds) + kToolbarHeight;
+    if (keyboardVisible) {
+        toolbarBottom = CGRectGetHeight(self.view.bounds) - self.qmui_keyboardHeightInView;
+    } else if (emotionVisible) {
+        toolbarBottom = CGRectGetHeight(self.view.bounds) - kEmotionViewHeight;
     }
+    self.toolbarView.frame = CGRectMake(0, toolbarBottom - kToolbarHeight, CGRectGetWidth(self.view.bounds), kToolbarHeight);
+    self.bottomMaskLayer.frame = CGRectMake(0, CGRectGetHeight(self.toolbarView.bounds), CGRectGetWidth(self.toolbarView.bounds), CGRectGetHeight(self.view.bounds));// 溢出，挡住下面的东西
+    
+    CGFloat textFieldInset = 8;
+    CGFloat textFieldHeight = kToolbarHeight - textFieldInset * 2;
+    CGFloat emotionRight = 12;
+    
+    self.faceButton.frame = CGRectSetXY(self.faceButton.frame, CGRectGetWidth(self.toolbarView.bounds) - CGRectGetWidth(self.faceButton.bounds) - emotionRight, CGFloatGetCenter(CGRectGetHeight(self.toolbarView.bounds), CGRectGetHeight(self.faceButton.bounds)));
+    
+    CGFloat textFieldWidth = CGRectGetMinX(self.faceButton.frame) - textFieldInset * 2;
+    self.toolbarTextField.frame = CGRectFlatMake(textFieldInset, textFieldInset, textFieldWidth, textFieldHeight);
+    self.emotionInputManager.emotionView.frame = CGRectMake(0, toolbarBottom, CGRectGetWidth(self.view.bounds), kEmotionViewHeight);
+    
+    self.emotionInputManager.emotionView.hidden = !emotionVisible;
+    self.bottomMaskLayer.hidden = emotionVisible;
 }
 
 - (void)handleWriteReviewItemEvent:(id)sender {
@@ -365,7 +382,7 @@ static CGFloat const kEmotionViewHeight = 232;
     }
     if (self.faceButton.isSelected) {
         self.faceButton.selected = NO;
-        [self hideToolbarViewWithKeyboardUserInfo:nil];
+        [self layoutToolbar];
         return;
     }
     if (!self.customViewController) {
@@ -377,6 +394,11 @@ static CGFloat const kEmotionViewHeight = 232;
         [self.customViewController.textView resignFirstResponder];
     }
     self.navigationController.interactivePopGestureRecognizer.enabled = NO;
+#ifdef IOS26_SDK_ALLOWED
+    if (@available(iOS 26.0, *)) {
+        self.navigationController.interactiveContentPopGestureRecognizer.enabled = NO;
+    }
+#endif
 }
 
 - (void)handleCommentButtonEvent:(id)sender {
@@ -404,16 +426,15 @@ static CGFloat const kEmotionViewHeight = 232;
     
     if (self.faceButton.isSelected) {
         self.faceButton.selected = NO;
-        [self hideToolbarViewWithKeyboardUserInfo:nil];
     }
     return YES;
 }
 
 - (void)showEmotionView {
-    [UIView animateWithDuration:0.25 delay:0 options:QMUIViewAnimationOptionsCurveOut animations:^{
-        self.emotionInputManager.emotionView.layer.transform = CATransform3DMakeTranslation(0, - CGRectGetHeight(self.emotionInputManager.emotionView.bounds), 0);
-    } completion:NULL];
     [self.toolbarTextField resignFirstResponder];
+    [UIView animateWithDuration:0.25 delay:0 options:QMUIViewAnimationOptionsCurveOut animations:^{
+        [self layoutToolbar];
+    } completion:NULL];
 }
 
 #pragma mark - <QMUITextFieldDelegate>
@@ -426,38 +447,6 @@ static CGFloat const kEmotionViewHeight = 232;
 - (BOOL)textFieldShouldEndEditing:(UITextField *)textField {
     self.emotionInputManager.selectedRangeForBoundTextInput = self.toolbarTextField.qmui_selectedRange;
     return YES;
-}
-
-#pragma mark - ToolbarView Show And Hide
-
-- (void)showToolbarViewWithKeyboardUserInfo:(QMUIKeyboardUserInfo *)keyboardUserInfo {
-    if (keyboardUserInfo) {
-        // 相对于键盘
-        [QMUIKeyboardManager animateWithAnimated:YES keyboardUserInfo:keyboardUserInfo animations:^{
-            CGFloat distanceFromBottom = keyboardUserInfo.isFloatingKeyboard ? 0 : [QMUIKeyboardManager distanceFromMinYToBottomInView:self.view keyboardRect:keyboardUserInfo.endFrame];
-            self.toolbarView.layer.transform = CATransform3DMakeTranslation(0, - distanceFromBottom - kToolbarHeight, 0);
-            self.emotionInputManager.emotionView.layer.transform = CATransform3DMakeTranslation(0, - distanceFromBottom, 0);
-        } completion:NULL];
-    } else {
-        // 相对于表情面板
-        [UIView animateWithDuration:0.25 delay:0 options:QMUIViewAnimationOptionsCurveOut animations:^{
-            self.toolbarView.layer.transform = CATransform3DMakeTranslation(0, - CGRectGetHeight(self.emotionInputManager.emotionView.bounds) - kToolbarHeight, 0);
-        } completion:NULL];
-    }
-}
-
-- (void)hideToolbarViewWithKeyboardUserInfo:(QMUIKeyboardUserInfo *)keyboardUserInfo {
-    if (keyboardUserInfo) {
-        [QMUIKeyboardManager animateWithAnimated:YES keyboardUserInfo:keyboardUserInfo animations:^{
-            self.toolbarView.layer.transform = CATransform3DIdentity;
-            self.emotionInputManager.emotionView.layer.transform = CATransform3DIdentity;
-        } completion:NULL];
-    } else {
-        [UIView animateWithDuration:0.25 delay:0 options:QMUIViewAnimationOptionsCurveOut animations:^{
-            self.toolbarView.layer.transform = CATransform3DIdentity;
-            self.emotionInputManager.emotionView.layer.transform = CATransform3DIdentity;
-        } completion:NULL];
-    }
 }
 
 @end

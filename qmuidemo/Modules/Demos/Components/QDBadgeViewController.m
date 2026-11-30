@@ -82,9 +82,12 @@
                                       @"在 UIBarButtonItem 上显示红点", @"",
                                       @"在 UITabBarItem 上显示红点", @"",
                                       @"在 UITabBarItem 上显示未读数", @"",
+                                      @"在 UITabBarItem 上显示自定义红点", @"",
                                       @"修改红点/未读数的样式（多点几次试试）", @"",
-                                      @"隐藏所有红点、未读数", @"",
                                       nil],
+                       @"", [[QMUIOrderedDictionary alloc] initWithKeysAndObjects:
+                             @"隐藏所有红点、未读数", @"",
+                             nil],
                        nil];
 }
 
@@ -110,6 +113,15 @@
         item.qmui_shouldShowUpdatesIndicator = NO;
         item.qmui_badgeInteger = 12;
         
+    } else if ([title isEqualToString:@"在 UITabBarItem 上显示自定义红点"]) {
+        
+        UITabBarItem *item = self.tabBar.items.firstObject;
+        item.qmui_shouldShowUpdatesIndicator = NO;
+        item.qmui_badgeView = ({
+            UIImageView *imageView = [[UIImageView alloc] initWithImage:[UIImage qmui_imageWithStrokeColor:[QDCommonUI randomThemeColor] size:CGSizeMake(12, 12) lineWidth:2 cornerRadius:2]];
+            imageView;
+        });
+        
     } else if ([title isEqualToString:@"修改红点/未读数的样式（多点几次试试）"]) {
         
         UITabBarItem *item = self.tabBar.items[1];
@@ -127,14 +139,16 @@
         [self.toolbar.items enumerateObjectsUsingBlock:^(UIBarButtonItem * _Nonnull item, NSUInteger idx, BOOL * _Nonnull stop) {
             item.qmui_shouldShowUpdatesIndicator = NO;
             item.qmui_badgeInteger = 0;
+            item.qmui_badgeView = nil;
         }];
         [self.tabBar.items enumerateObjectsUsingBlock:^(UITabBarItem * _Nonnull item, NSUInteger idx, BOOL * _Nonnull stop) {
             item.qmui_shouldShowUpdatesIndicator = NO;
             item.qmui_badgeInteger = 0;
+            item.qmui_badgeView = nil;
         }];
         
     }
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
 }
 
 @end

@@ -58,7 +58,7 @@
             data.text = @"更换 placeholder 文字";
             data.didSelectBlock = ^(UITableView * _Nonnull tableView, QMUIStaticTableViewCellData * _Nonnull cellData) {
                 weakSelf.searchBar.placeholder = @"很长很长很长的 placeholder";
-                [tableView qmui_clearsSelection];
+                [tableView qmui_clearSelection];
             };
             data;
         })
@@ -69,7 +69,7 @@
                 data.identifier = 6;
                 data.text = @"调整默认状态输入框布局";
                 data.didSelectBlock = ^(UITableView * _Nonnull tableView, QMUIStaticTableViewCellData * _Nonnull cellData) {
-                    [tableView qmui_clearsSelection];
+                    [tableView qmui_clearSelection];
                     weakSelf.searchBar.qmui_textFieldMarginsBlock = ^UIEdgeInsets(__kindof UISearchBar * _Nonnull searchBar, BOOL active) {
                         if (active) {
                             return UIEdgeInsetsZero;
@@ -85,7 +85,7 @@
                 data.identifier = 7;
                 data.text = @"调整搜索状态取消按钮布局";
                 data.didSelectBlock = ^(UITableView * _Nonnull tableView, QMUIStaticTableViewCellData * _Nonnull cellData) {
-                    [tableView qmui_clearsSelection];
+                    [tableView qmui_clearSelection];
                     weakSelf.searchBar.qmui_cancelButtonMarginsBlock = ^UIEdgeInsets(__kindof UISearchBar * _Nonnull searchBar, BOOL active) {
                         if (active) {
                             return UIEdgeInsetsMake(0, -16, 0, 0);

@@ -8,6 +8,14 @@
 
 #import "QDAllSystemFontsViewController.h"
 
+@interface QDAllSystemFontsCell : UITableViewCell
+@property(nonatomic, strong) UILabel *asciiLabel;
+@property(nonatomic, strong) UILabel *zhcnLabel;
+@property(nonatomic, strong) UILabel *detailLabel;
+@property(nonatomic, assign) UIEdgeInsets padding;
+@property(nonatomic, assign) CGFloat spacing;
+@end
+
 @interface QDAllSystemFontsViewController ()
 
 @property(nonatomic, strong) NSMutableArray<UIFont *> *allFonts;
@@ -43,43 +51,82 @@
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
-    NSArray<UIFont *> *fonts = tableView == self.tableView ? self.allFonts : self.searchResultFonts;
-    NSString *fontName = fonts[indexPath.row].fontName;
-    if ([fontName containsString:@"Zapfino"]) {
-        // 这个字体很飘逸，不够高是显示不全的
-        return TableViewCellNormalHeight + 60;
-    }
-    return TableViewCellNormalHeight;
+    return UITableViewAutomaticDimension;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView estimatedHeightForRowAtIndexPath:(NSIndexPath *)indexPath {
+    return 50;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     NSArray<UIFont *> *fonts = tableView == self.tableView ? self.allFonts : self.searchResultFonts;
     static NSString *identifier = @"cell";
-    QMUITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:identifier];
+    QDAllSystemFontsCell *cell = [tableView dequeueReusableCellWithIdentifier:identifier];
     if (!cell) {
-        cell = [[QMUITableViewCell alloc] initForTableView:tableView withStyle:UITableViewCellStyleSubtitle reuseIdentifier:identifier];
-        cell.selectionStyle = UITableViewCellSelectionStyleNone;
-        cell.textLabel.textColor = UIColor.qd_mainTextColor;
-        cell.detailTextLabel.textColor = UIColor.qd_descriptionTextColor;
+        cell = [[QDAllSystemFontsCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:identifier];
     }
-    
     UIFont *font = fonts[indexPath.row];
-    cell.textLabel.font = font;
-    cell.textLabel.text = [NSString stringWithFormat:@"%@ %@", @(indexPath.row + 1), font.fontName];
-    cell.detailTextLabel.font = font;
-    cell.detailTextLabel.text = @"中文的效果";
-    
+    cell.asciiLabel.font = font;
+    cell.zhcnLabel.font = font;
+    cell.asciiLabel.text = [NSString stringWithFormat:@"%@ %@", @(indexPath.row + 1), @"xplXPL"];
+    cell.zhcnLabel.text = [NSString stringWithFormat:@"%@ %@", @(indexPath.row + 1), @"国"];
+    cell.detailLabel.text = [NSString stringWithFormat:@"familyName: %@\nfontName: %@", font.familyName, font.fontName];
+    [cell setNeedsLayout];
     return cell;
 }
 
 - (void)searchController:(QMUISearchController *)searchController updateResultsForSearchString:(NSString *)searchString {
     [self.searchResultFonts removeAllObjects];
     for (UIFont *font in self.allFonts) {
-        if ([font.fontName.lowercaseString containsString:searchString.lowercaseString]) {
+        if ([font.familyName.lowercaseString containsString:searchString.lowercaseString] || [font.fontName.lowercaseString containsString:searchString.lowercaseString]) {
             [self.searchResultFonts addObject:font];
         }
     }
     [searchController.tableView reloadData];
+}
+
+@end
+
+@implementation QDAllSystemFontsCell
+
+- (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier {
+    if (self = [super initWithStyle:style reuseIdentifier:reuseIdentifier]) {
+        self.asciiLabel = [[UILabel alloc] init];
+        self.asciiLabel.textColor = UIColor.qd_mainTextColor;
+        self.asciiLabel.backgroundColor = [UIColor.qd_tintColor colorWithAlphaComponent:.1];
+        [self.contentView addSubview:self.asciiLabel];
+        
+        self.zhcnLabel = [[UILabel alloc] init];
+        self.zhcnLabel.textColor = UIColor.qd_mainTextColor;
+        self.zhcnLabel.backgroundColor = [UIColor.qd_tintColor colorWithAlphaComponent:.1];
+        [self.contentView addSubview:self.zhcnLabel];
+        
+        self.detailLabel = [[UILabel alloc] init];
+        self.detailLabel.textColor = UIColor.qd_descriptionTextColor;
+        self.detailLabel.numberOfLines = 0;
+        self.detailLabel.font = UIFontMake(16);
+        [self.contentView addSubview:self.detailLabel];
+        
+        self.padding = UIEdgeInsetsMake(16, 16, 16, 16);
+        self.spacing = 2;
+        self.selectionStyle = UITableViewCellSelectionStyleNone;
+    }
+    return self;
+}
+
+- (CGSize)sizeThatFits:(CGSize)size {
+    CGFloat width = size.width - UIEdgeInsetsGetHorizontalValue(self.padding);
+    CGFloat height = UIEdgeInsetsGetVerticalValue(self.padding) + [self.asciiLabel sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height + [self.zhcnLabel sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height + [self.detailLabel sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height + self.spacing * 2;
+    return CGSizeMake(size.width, height);
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGFloat width = CGRectGetWidth(self.contentView.bounds) - UIEdgeInsetsGetHorizontalValue(self.padding);
+    self.asciiLabel.frame = CGRectMake(self.padding.left, self.padding.top, width, QMUIViewSelfSizingHeight);
+    self.zhcnLabel.frame = CGRectMake(self.padding.left, CGRectGetMaxY(self.asciiLabel.frame) + self.spacing, width, QMUIViewSelfSizingHeight);
+    CGFloat detailLabelMinY = CGRectGetMaxY(self.zhcnLabel.frame) + self.spacing;
+    self.detailLabel.frame = CGRectMake(self.padding.left, detailLabelMinY, width, CGRectGetHeight(self.contentView.bounds) - self.padding.bottom - detailLabelMinY);
 }
 
 @end

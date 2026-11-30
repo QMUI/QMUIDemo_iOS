@@ -45,7 +45,7 @@ static NSString * const kSectionTitleForTextField = @"QMUIDialogTextFieldViewCon
 
 
 - (void)didSelectCellWithTitle:(NSString *)title {
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
     
     if ([title isEqualToString:@"普通弹窗"]) {
         [self showNormalDialogViewController];

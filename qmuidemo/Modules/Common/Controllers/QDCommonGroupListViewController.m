@@ -54,7 +54,7 @@
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     NSString *keyName = [self keyNameAtIndexPath:indexPath];
     [self didSelectCellWithTitle:keyName];
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
 }
 
 #pragma mark - DataSource

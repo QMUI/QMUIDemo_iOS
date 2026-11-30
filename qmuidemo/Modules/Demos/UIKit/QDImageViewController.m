@@ -163,7 +163,7 @@
     };
     [modalPresentationViewController showWithAnimated:YES completion:nil];
     
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
 }
 
 - (CGFloat)contentViewLimitWidth {

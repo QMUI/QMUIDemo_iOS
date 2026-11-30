@@ -95,7 +95,7 @@
         
     }
     
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
 }
 
 @end

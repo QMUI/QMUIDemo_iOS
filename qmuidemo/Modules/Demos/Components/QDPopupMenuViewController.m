@@ -39,6 +39,7 @@
     self.menu.maximumHeight = 400;
     [self updateMenu];
     self.menu.sourceView = self.actionButton;
+    self.menu.tintColor = UIColor.qd_tintColor;// 跟随当前主题色走
     self.menu.hidden = YES;
     [self.scrollView addSubview:self.menu];
     
@@ -57,6 +58,33 @@
     };
     
     self.debugViewController = [QDUIHelper generateDebugViewControllerWithTitle:@"配置参数" items:@[
+        [QMUIInteractiveDebugPanelItem enumItemWithTitle:@"展示方式" items:@[@"addSubview", @"window"] valueGetter:^(QMUIButton * _Nonnull actionView, NSArray<NSString *> * _Nonnull items) {
+        [actionView setTitle:items[weakMenu.superview ? 0 : 1] forState:UIControlStateNormal];
+    } valueSetter:^(QMUIButton * _Nonnull actionView, NSArray<NSString *> * _Nonnull items) {
+        BOOL isWindowMode = [items indexOfObject:actionView.currentTitle] == 1;
+        if (weakMenu.isShowing) {
+            [weakMenu hideWithAnimated:NO];
+        }
+        if (isWindowMode) {
+            // window 模式下浮层会盖住整个界面，所以允许点击空白处隐藏，否则下方的调试面板会点不动
+            weakMenu.automaticallyHidesWhenUserTap = YES;
+            [weakMenu removeFromSuperview];
+            // hidden 是 addSubview 模式下「尚未 show 时先藏起来」的手段，window 模式的 show 不会帮忙复位它，所以这里要自己改回来
+            weakMenu.hidden = NO;
+        } else {
+            weakMenu.automaticallyHidesWhenUserTap = NO;
+            weakMenu.hidden = YES;
+            [weakSelf.scrollView addSubview:weakMenu];
+        }
+        [weakSelf updateLayoutAnimated:YES];
+    }],
+        [QMUIInteractiveDebugPanelItem boolItemWithTitle:@"液态玻璃(仅 window 模式)" valueGetter:^(UISwitch * _Nonnull actionView) {
+        actionView.on = weakMenu.usesLiquidGlass;
+    } valueSetter:^(UISwitch * _Nonnull actionView) {
+        // 把浮层的外壳换成系统菜单，从而获得系统的玻璃材质与弹出动画，内容依然由 QMUIPopupMenuView 自己渲染。
+        // 注意 addSubview 模式下该属性无效，固定走自绘，所以需要先把「展示方式」切到 window。
+        weakMenu.usesLiquidGlass = actionView.on;
+    }],
         [QMUIInteractiveDebugPanelItem boolItemWithTitle:@"显示箭头" valueGetter:^(UISwitch * _Nonnull actionView) {
         actionView.on = weakMenu.arrowSize.height > 0;
     } valueSetter:^(UISwitch * _Nonnull actionView) {
@@ -207,7 +235,10 @@
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
-    [self.menu showWithAnimated:NO];
+    // window 模式下浮层会盖住整个界面，进页面就自动弹出反而干扰调试，所以只在 addSubview 模式下自动展示
+    if (self.menu.superview) {
+        [self.menu showWithAnimated:NO];
+    }
 }
 
 - (void)viewWillDisappear:(BOOL)animated {
@@ -309,7 +340,8 @@
     self.actionButton.qmui_top = 32;
     
     CGFloat y = self.actionButton.qmui_bottom + 24;
-    if (self.menu.isShowing) {
+    // 只有 addSubview 模式下浮层才会占据 scrollView 的空间，window 模式（含液态玻璃模式）下浮层不在 scrollView 里
+    if (self.menu.superview == self.scrollView && self.menu.isShowing) {
         y = CGRectGetMaxY([self.menu qmui_convertRect:self.menu.bounds toView:self.scrollView]) + 24;
     }
     CGSize size = [self.debugViewController contentSizeThatFits:CGSizeMake(320, CGFLOAT_MAX)];

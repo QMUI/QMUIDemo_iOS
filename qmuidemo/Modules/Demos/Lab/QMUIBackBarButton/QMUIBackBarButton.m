@@ -40,9 +40,19 @@ QMUISynthesizeBOOLProperty(qmuibbb_hidesBackButton, setQmuibbb_hidesBackButton)
         ExchangeImplementations(UINavigationItem.class, @selector(setLeftBarButtonItems:animated:), @selector(qmuibbb_setLeftBarButtonItems:animated:));
         ExchangeImplementations(UINavigationItem.class, @selector(setHidesBackButton:animated:), @selector(qmuibbb_setHidesBackButton:animated:));
         
+        // iOS 17 及以前，-[UINavigationController pushViewController:animated:] 会调用 -[UINavigationBar pushNavigationItem:animated:]，-[UINavigationController setViewControllers:animated:] 会调用 -[UINavigationBar setItems:animated:]，而 iOS 18 之后，不管是 pushViewController 或 setViewControllers，最终都走到 setItems:，pushNavigationItem 再没人调用，所以下方的 hook 区分了 iOS 版本
+        
 #pragma mark - UINavigationBar setItems:animated:
-        ExtendImplementationOfVoidMethodWithTwoArguments([UINavigationBar class], @selector(setItems:animated:), NSArray<UINavigationItem *> *, BOOL, ^(UINavigationBar *navigationBar, NSArray<UINavigationItem *> *items, BOOL animated) {
-            [UINavigationItem qmuibbb_updateNavigationItems:items];
+        OverrideImplementation([UINavigationBar class], @selector(setItems:animated:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
+            return ^(UINavigationBar *selfObject, NSArray<UINavigationItem *> *items, BOOL secondArgv) {
+                
+                [UINavigationItem qmuibbb_updateNavigationItems:items];
+                
+                // call super
+                void (*originSelectorIMP)(id, SEL, NSArray<UINavigationItem *> *, BOOL);
+                originSelectorIMP = (void (*)(id, SEL, NSArray<UINavigationItem *> *, BOOL))originalIMPProvider();
+                originSelectorIMP(selfObject, originCMD, items, secondArgv);
+            };
         });
         
 #pragma mark - UINavigationBar didMoveToSuperview
@@ -56,17 +66,21 @@ QMUISynthesizeBOOLProperty(qmuibbb_hidesBackButton, setQmuibbb_hidesBackButton)
         });
         
 #pragma mark - UINavigationBar pushNavigationItem:animated:
-        OverrideImplementation([UINavigationBar class], @selector(pushNavigationItem:animated:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
-            return ^(UINavigationBar *selfObject, UINavigationItem *navigationItem, BOOL animated) {
-                
-                [UINavigationItem qmuibbb_updateNavigationItems:[selfObject.items arrayByAddingObject:navigationItem]];
-                
-                // call super
-                void (*originSelectorIMP)(id, SEL, UINavigationItem *, BOOL);
-                originSelectorIMP = (void (*)(id, SEL, UINavigationItem *, BOOL))originalIMPProvider();
-                originSelectorIMP(selfObject, originCMD, navigationItem, animated);
-            };
-        });
+        if (@available(iOS 18.0, *)) {
+            // iOS 18 开始，pushVc、setVc 都会走到 setItems:，所以单靠上方的 setItems: 的 hook 就足够了，并且其实 pushNavigationItems: 不会再被调用了，所以就算 hook 也没用
+        } else {
+            OverrideImplementation([UINavigationBar class], @selector(pushNavigationItem:animated:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
+                return ^(UINavigationBar *selfObject, UINavigationItem *navigationItem, BOOL animated) {
+                    
+                    [UINavigationItem qmuibbb_updateNavigationItems:[selfObject.items arrayByAddingObject:navigationItem]];
+                    
+                    // call super
+                    void (*originSelectorIMP)(id, SEL, UINavigationItem *, BOOL);
+                    originSelectorIMP = (void (*)(id, SEL, UINavigationItem *, BOOL))originalIMPProvider();
+                    originSelectorIMP(selfObject, originCMD, navigationItem, animated);
+                };
+            });
+        }
         
 #pragma mark - UINavigationItem setLeftBarButtonItem:animated:
         OverrideImplementation([UINavigationItem class], @selector(setLeftBarButtonItem:animated:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
@@ -106,6 +120,7 @@ static char kAssociatedObjectKey_backBarButton;
     
     // 当返回按钮使用 qmui_backBarButton 实现时，保证手势返回正常运转
     // 如果在 QMUI 体系里，还要检查 pop 拦截功能是否正常
+    // 2025-9-7 iOS 26 里虽然多了个 interactiveContentPopGestureRecognizer，但经过 QMUI 的处理，两者的 delegate 是同一个，所以这里只需要 hook interactivePopGestureRecognizer 也可生效
     NSObject *delegate = self.qmui_navigationController.interactivePopGestureRecognizer.delegate;
     if (qmui_backBarButton && delegate) {
         Class delegateClass = delegate.class;
@@ -129,7 +144,10 @@ static char kAssociatedObjectKey_backBarButton;
                     return ^BOOL(NSObject *selfObject, UIGestureRecognizer *firstArgv, UIEvent *secondArgv) {
                         
                         if (isShowingQMUIBackBarButtonBlock(firstArgv.view)) {
-                            return YES;
+                            // 在开启 forceEnableInteractivePopGestureRecognizer 的界面被 push 的过程中快速手势返回，容易导致 App 卡死
+                            // https://github.com/Tencent/QMUI_iOS/issues/1498
+                            UINavigationController *nav = (UINavigationController *)[selfObject performSelector:@selector(parentViewController)];
+                            return nav.qmui_navigationAction == QMUINavigationActionUnknow;
                         }
                         
                         // call super

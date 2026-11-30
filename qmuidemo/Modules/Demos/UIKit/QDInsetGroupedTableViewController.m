@@ -95,6 +95,12 @@
     return cell;
 }
 
+- (void)tableView:(UITableView *)tableView willDisplayCell:(UITableViewCell *)cell forRowAtIndexPath:(NSIndexPath *)indexPath {
+    // 单独指定某个 cell 的圆角，由于 cell 会复用，所以要给所有 cell 都赋值，-1 表示跟随 tableView.qmui_insetGroupedCornerRadius
+    BOOL isFirstCell = indexPath.section == 0 && indexPath.row == 0;
+    cell.qmui_insetGroupedCornerRadius = isFirstCell ? 20 : -1;
+}
+
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
 }

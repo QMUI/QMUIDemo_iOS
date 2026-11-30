@@ -40,7 +40,7 @@ static NSString * const kSectionTitleForSystem = @"系统原生 UIAlertControlle
 }
 
 - (void)didSelectCellWithTitle:(NSString *)title {
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
     
     if ([title isEqualToString:@"显示一个 alert 弹窗"]) {
         QMUIAlertAction *action1 = [QMUIAlertAction actionWithTitle:@"取消" style:QMUIAlertActionStyleCancel handler:NULL];

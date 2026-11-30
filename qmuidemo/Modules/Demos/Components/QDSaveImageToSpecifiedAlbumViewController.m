@@ -125,7 +125,8 @@
         [QMUIAssetsManager requestAuthorization:^(QMUIAssetAuthorizationStatus status) {
             // requestAuthorization:(void(^)(QMUIAssetAuthorizationStatus status))handler 不在主线程执行，因此涉及 UI 相关的操作需要手工放置到主流程执行。
             dispatch_async(dispatch_get_main_queue(), ^{
-                if (status == QMUIAssetAuthorizationStatusAuthorized) {
+                // 有限访问（Limited）也可以保存到相册，按已授权处理
+                if (status == QMUIAssetAuthorizationStatusAuthorized || status == QMUIAssetAuthorizationStatusLimited) {
                     [self saveImageToAlbum];
                 } else {
                     [QDUIHelper showAlertWhenSavedPhotoFailureByPermissionDenied];

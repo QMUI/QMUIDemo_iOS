@@ -16,6 +16,7 @@
 @property(nonatomic, strong) QMUIInteractiveDebugPanelViewController *asViewController;
 @property(nonatomic, strong) QDComponentsViewController *testVc;
 @property(nonatomic, assign) BOOL shouldInvalidateLayout;
+@property(nonatomic, assign) NSInteger barStyleIndex;
 @end
 
 @implementation QDSheetPresentationViewController
@@ -24,6 +25,7 @@
     [super initSubviews];
     
     self.testVc = [[QDComponentsViewController alloc] init];
+    self.barStyleIndex = 0;// 主动触发 Default 样式的设置
     
     self.presentButton = [QDUIHelper generateLightBorderedButton];
     [self.presentButton setTitle:@"点击打开 Sheet 面板" forState:UIControlStateNormal];
@@ -32,6 +34,20 @@
     
     self.asViewController = [self generateDebugController];
     [self.view addSubview:self.asViewController.view];
+}
+
+- (void)setBarStyleIndex:(NSInteger)barStyleIndex {
+    _barStyleIndex = barStyleIndex;
+    if (barStyleIndex == 1) {
+        self.testVc.qmui_sheetPresentation.navigationBarBackgroundColor = UIColorTheme9;
+        self.testVc.qmui_sheetPresentation.navigationBarTintColor = UIColorWhite;
+    } else if (barStyleIndex == 2) {
+        self.testVc.qmui_sheetPresentation.navigationBarBackgroundColor = UIColorTheme8;
+        self.testVc.qmui_sheetPresentation.navigationBarTintColor = UIColorWhite;
+    } else {
+        self.testVc.qmui_sheetPresentation.navigationBarBackgroundColor = UIColor.qd_tintColor;
+        self.testVc.qmui_sheetPresentation.navigationBarTintColor = NavBarTintColor;
+    }
 }
 
 - (void)viewDidLayoutSubviews {
@@ -68,7 +84,16 @@
     } valueSetter:^(UISwitch * _Nonnull actionView) {
         weakSelf.testVc.qmui_sheetPresentation.shouldShowNavigationBar = actionView.on;
     }],
-        
+        [QMUIInteractiveDebugPanelItem enumItemWithTitle:@"导航栏样式" items:@[@"Default", @"PinkRose", @"Blue Jeans"] valueGetter:^(QMUIButton * _Nonnull actionView, NSArray<NSString *> * _Nonnull items) {
+        [actionView setTitle:items[weakSelf.barStyleIndex] forState:UIControlStateNormal];
+    } valueSetter:^(QMUIButton * _Nonnull actionView, NSArray<NSString *> * _Nonnull items) {
+        weakSelf.barStyleIndex = [items indexOfObject:actionView.currentTitle];
+    }],
+        [QMUIInteractiveDebugPanelItem boolItemWithTitle:@"顶部把手" valueGetter:^(UISwitch * _Nonnull actionView) {
+        actionView.on = weakSelf.testVc.qmui_sheetPresentation.prefersGrabberVisible;
+    } valueSetter:^(UISwitch * _Nonnull actionView) {
+        weakSelf.testVc.qmui_sheetPresentation.prefersGrabberVisible = actionView.on;
+    }],
         // 跟标准 vc 一样设置标题，浮层会自动关联
         [QMUIInteractiveDebugPanelItem textItemWithTitle:@"标题" valueGetter:^(QMUITextField * _Nonnull actionView) {
         actionView.text = weakSelf.testVc.title;

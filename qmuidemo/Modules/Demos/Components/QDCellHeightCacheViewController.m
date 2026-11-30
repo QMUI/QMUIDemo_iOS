@@ -110,7 +110,7 @@ static NSString * const kCellIdentifier = @"cell";
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
 }
 
 @end

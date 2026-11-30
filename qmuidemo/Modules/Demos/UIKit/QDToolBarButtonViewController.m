@@ -39,7 +39,7 @@
         self.toolbarItems = @[item1, flexibleItem, item2, flexibleItem, item3];
     }
     [self.navigationController setToolbarHidden:NO animated:YES];
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
 }
 
 - (void)viewWillDisappear:(BOOL)animated {

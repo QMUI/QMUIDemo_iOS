@@ -70,7 +70,12 @@ NSString *const kSectionTitleForCloseButton = @"关闭按钮";
         self.navigationItem.leftBarButtonItem = nil;// 只要不设置 leftBarButtonItem，就会显示系统的返回按钮
         self.navigationItem.rightBarButtonItems = nil;
     } else if ([title isEqualToString:@"[QMUI]返回按钮"]) {
+        // 这里是为了演示自定义返回按钮的效果，所以仍然使用已废弃的 qmui_backItemWithTarget:action:。
+        // 实际业务若只是想拦截返回事件，应该保留系统返回按钮并实现 shouldPopViewControllerByBackButtonOrPopGesture:，
+        // 可参考 QDInterceptBackButtonEventViewController。
+        BeginIgnoreDeprecatedWarning
         UIBarButtonItem *item = [UIBarButtonItem qmui_backItemWithTarget:self action:@selector(handleBackButtonEvent:)];// 自定义返回按钮要自己写代码去 pop 界面
+        EndIgnoreDeprecatedWarning
         self.navigationItem.leftBarButtonItem = item;
         self.forceEnableBackGesture = YES;// 当系统的返回按钮被屏蔽的时候，系统的手势返回也会跟着失效，所以这里要手动强制打开手势返回
         self.navigationItem.rightBarButtonItems = nil;
@@ -80,7 +85,7 @@ NSString *const kSectionTitleForCloseButton = @"关闭按钮";
         self.forceEnableBackGesture = YES;
         self.navigationItem.rightBarButtonItems = nil;
     }
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
 }
 
 - (void)handleCloseButtonEvent:(id)sender {

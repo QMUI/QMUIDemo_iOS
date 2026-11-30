@@ -17,6 +17,7 @@
 
 @property(nonatomic, strong) UILabel *exampleLabel;
 @property(nonatomic, strong) UILabel *exampleLabel2;
+@property(nonatomic, strong) UITextView *exampleTextView;
 
 @property(nonatomic, assign) NSInteger oldFontPointSize;
 @property(nonatomic, assign) NSInteger newFontPointSize;
@@ -30,9 +31,9 @@
 
 - (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
     if (self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil]) {
-        self.oldFontPointSize = 16;
-        self.newFontPointSize = 16;
-        self.lineHeightRatio = 1.4;
+        self.oldFontPointSize = 17;
+        self.newFontPointSize = 17;
+        self.lineHeightRatio = 1.3;
     }
     return self;
 }
@@ -65,6 +66,13 @@
     self.exampleLabel2.qmui_showPrincipalLines = YES;
     [self.view addSubview:self.exampleLabel2];
     
+    self.exampleTextView = [[UITextView alloc] init];
+    self.exampleTextView.contentInset = UIEdgeInsetsZero;
+    self.exampleTextView.textContainerInset = UIEdgeInsetsZero;
+    self.exampleTextView.backgroundColor = [UIColor.qd_tintColor colorWithAlphaComponent:.3];
+    self.exampleTextView.textColor = UIColorWhite;
+    [self.view addSubview:self.exampleTextView];
+    
     self.asViewController = [self generateDebugController];
     [self.view addSubview:self.asViewController.view];
     
@@ -76,18 +84,23 @@
     if (force || fontPointSize != self.oldFontPointSize) {
         
         UIFont *font = self.isMedium ? UIFontMediumMake(fontPointSize) : UIFontMake(fontPointSize);
-        self.exampleLabel.font = font;
-        [self.exampleLabel sizeToFit];
         CGFloat lineHeight = round(font.pointSize * self.lineHeightRatio);
         CGFloat baseline = [QMUIHelper baselineOffsetWhenVerticalAlignCenterInHeight:lineHeight withFont:font];
-        
-        self.exampleLabel2.attributedText = [[NSAttributedString alloc] initWithString:self.exampleLabel.text attributes:@{
+        NSDictionary<NSAttributedStringKey, id> *attrs = @{
             NSFontAttributeName: font,
             NSForegroundColorAttributeName: UIColorWhite,
             NSParagraphStyleAttributeName: [NSMutableParagraphStyle qmui_paragraphStyleWithLineHeight:lineHeight],
             NSBaselineOffsetAttributeName: @(baseline),
-        }];
+        };
+        
+        self.exampleLabel.font = font;
+        [self.exampleLabel sizeToFit];
+        
+        self.exampleLabel2.attributedText = [[NSAttributedString alloc] initWithString:self.exampleLabel.text attributes:attrs];
         [self.exampleLabel2 sizeToFit];
+        
+        self.exampleTextView.typingAttributes = attrs;
+        self.exampleTextView.attributedText = self.exampleLabel2.attributedText;
         
         self.fontPointSizeLabel.text = [NSString stringWithFormat:@"font:%@, descender:%.1f, xHeight:%.1f, capHeight:%.1f", @(fontPointSize), font.descender, font.xHeight, font.capHeight];
         self.lineHeightLabel.text = [NSString stringWithFormat:@"font.lineHeight:%.1f, actually lineHeight:%.1f, baseline:%.1f", font.lineHeight, lineHeight, baseline];
@@ -125,6 +138,10 @@
     self.glyphLabel.frame = CGRectFlatMake(padding.left, CGRectGetMaxY(self.lineHeightLabel.frame) + 16, contentWidth, CGRectGetHeight(self.glyphLabel.frame));
     self.exampleLabel.frame = CGRectSetXY(self.exampleLabel.frame, padding.left, CGRectGetMaxY(self.glyphLabel.frame) + 24);
     self.exampleLabel2.frame = CGRectSetXY(self.exampleLabel2.frame, CGRectGetMaxX(self.exampleLabel.frame) + 8, CGRectGetMaxY(self.exampleLabel.frame) - CGRectGetHeight(self.exampleLabel2.frame));
+    
+    CGSize textViewSize = [self.exampleTextView sizeThatFits:CGSizeMax];
+    CGFloat textViewHeight = self.exampleLabel2.qmui_lineHeight * 1.5;// 模拟高一点的高度即可
+    self.exampleTextView.frame = CGRectMake(CGRectGetMaxX(self.exampleLabel2.frame) + 8, CGRectGetMaxY(self.exampleLabel.frame) - textViewHeight, textViewSize.width, textViewHeight);
 }
 
 - (QMUIInteractiveDebugPanelViewController *)generateDebugController {

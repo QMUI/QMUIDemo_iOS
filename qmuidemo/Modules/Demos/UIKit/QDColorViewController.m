@@ -468,17 +468,15 @@
 }
 
 - (void)handleColorPicker:(QMUIButton *)button {
-    if (@available(iOS 14.0, *)) {
-        button.selected = YES;
-        if (button == _circle1) {
-            _circle2.selected = NO;
-        } else {
-            _circle1.selected = NO;
-        }
-        UIColorPickerViewController *vc = [[UIColorPickerViewController alloc] init];
-        vc.delegate = self;
-        [button.qmui_viewController presentViewController:vc animated:YES completion:nil];
+    button.selected = YES;
+    if (button == _circle1) {
+        _circle2.selected = NO;
+    } else {
+        _circle1.selected = NO;
     }
+    UIColorPickerViewController *vc = [[UIColorPickerViewController alloc] init];
+    vc.delegate = self;
+    [button.qmui_viewController presentViewController:vc animated:YES completion:nil];
 }
 
 #pragma mark - <UIColorPickerViewControllerDelegate>

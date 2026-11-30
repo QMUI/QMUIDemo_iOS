@@ -121,7 +121,7 @@
                         ];
                         __weak __typeof(vc)weakVc2 = vc;
                         vc.didSelectTitleBlock = ^(NSString *title) {
-                            [weakVc2.tableView qmui_clearsSelection];
+                            [weakVc2.tableView qmui_clearSelection];
                             UIViewController *viewController = nil;
                             if ([title isEqualToString:@"通过 insets 系列属性调整间距"]) {
                                 viewController = [[QDTableViewCellInsetsViewController alloc] init];

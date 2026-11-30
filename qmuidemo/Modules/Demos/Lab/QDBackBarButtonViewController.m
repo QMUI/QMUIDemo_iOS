@@ -139,7 +139,7 @@
 }
 
 - (void)clearState {
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
     self.navigationItem.leftBarButtonItems = nil;
     self.navigationItem.leftItemsSupplementBackButton = NO;
 }

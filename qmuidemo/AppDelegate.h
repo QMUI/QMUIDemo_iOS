@@ -8,8 +8,9 @@
 
 #import <UIKit/UIKit.h>
 
-@interface AppDelegate : UIResponder <UIApplicationDelegate, UIWindowSceneDelegate>
+@interface AppDelegate : UIResponder <UIApplicationDelegate>
 
+/// 使用 UIScene 生命周期后，window 由 SceneDelegate 创建并同步到这里，以兼容 QMUI 内部对 UIApplication.sharedApplication.delegate.window 的依赖
 @property(strong, nonatomic) UIWindow *window;
 
 @end

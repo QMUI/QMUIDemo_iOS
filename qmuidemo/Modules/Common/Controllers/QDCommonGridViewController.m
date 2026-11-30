@@ -37,27 +37,11 @@
     self.scrollView.frame = self.view.bounds;
     
     CGFloat gridViewWidth = CGRectGetWidth(self.scrollView.bounds) - UIEdgeInsetsGetHorizontalValue(self.scrollView.safeAreaInsets);
-    
-    if (CGRectGetWidth(self.view.bounds) <= [QMUIHelper screenSizeFor69Inch].width) {
-        self.gridView.columnCount = 3;
-        CGFloat itemWidth = flat(gridViewWidth / self.gridView.columnCount);
-        self.gridView.rowHeight = itemWidth;
-    } else {
-        CGFloat minimumItemWidth = flat([QMUIHelper screenSizeFor69Inch].width / 3.0);
-        CGFloat maximumItemWidth = flat(gridViewWidth / 5.0);
-        CGFloat freeSpacingWhenDisplayingMinimumCount = gridViewWidth / maximumItemWidth - floor(gridViewWidth / maximumItemWidth);
-        CGFloat freeSpacingWhenDisplayingMaximumCount = gridViewWidth / minimumItemWidth - floor(gridViewWidth / minimumItemWidth);
-        if (freeSpacingWhenDisplayingMinimumCount < freeSpacingWhenDisplayingMaximumCount) {
-            // 按每行最少item的情况来布局的话，空间利用率会更高，所以按最少item来
-            self.gridView.columnCount = floor(gridViewWidth / maximumItemWidth);
-            CGFloat itemWidth = floor(gridViewWidth / self.gridView.columnCount);
-            self.gridView.rowHeight = itemWidth;
-        } else {
-            self.gridView.columnCount = floor(gridViewWidth / minimumItemWidth);
-            CGFloat itemWidth = floor(gridViewWidth / self.gridView.columnCount);
-            self.gridView.rowHeight = itemWidth;
-        }
-    }
+    CGFloat minimumItemWidth = flat(320 / 3);
+    NSInteger columnCount = gridViewWidth / minimumItemWidth;
+    CGFloat itemWidth = flat(gridViewWidth / columnCount);
+    self.gridView.columnCount = columnCount;
+    self.gridView.rowHeight = itemWidth;
     
     for (NSInteger i = 0; i < self.gridView.subviews.count; i++) {
         UIView *item = self.gridView.subviews[i];

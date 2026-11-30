@@ -24,7 +24,7 @@
 }
 
 - (void)didSelectCellWithTitle:(NSString *)title {
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
     
     if ([title isEqualToString:@"支持 item 多行显示"]) {
         

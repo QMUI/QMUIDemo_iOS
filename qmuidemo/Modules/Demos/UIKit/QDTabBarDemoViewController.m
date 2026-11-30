@@ -61,6 +61,8 @@
                                      @"双击 UITabBarItem 可触发双击事件", @"点击本 cell 可重新设置 title，触发 item 重新构造",
                                      @"可获取 UITabBarItem 上的 imageView", @"例如这里拿到 imageView 后会做动画",
                                      @"可精准指定 UITabBar 的磨砂和前景色", @"兼容所有 iOS 版本。而系统仅在 iOS 13 及以后才提供 backgroundEffect 的修改方式，且系统的 UIVisualEffectView 在展示一些 UIBlurEffectStyle 时会强制加一个前景色，导致业务再叠加的前景色效果不可控，因此 QMUI 提供接口可以屏蔽系统的前景色，只显示业务的，从而达到精准控制设计效果的作用。",
+                                     @"磨砂前景支持垂直渐变", @"对应 qmui_effectForegroundGradientColors/Locations/StartPoint/EndPoint。渐变与纯色互斥，后设置的生效；切换 Dark Mode 时颜色会自动刷新；开启“降低透明度”后会变为不透明。",
+                                     @"渐变置 nil 可回退到纯色", @"验证向后兼容：清除渐变后重新设置 qmui_effectForegroundColor，效果与只使用纯色的历史版本一致。",
                                      nil];
 }
 
@@ -126,9 +128,65 @@
             [self.tableView addSubview:self.blurTestView2];
             [self.view setNeedsLayout];
         }
+    } else if ([title isEqualToString:@"磨砂前景支持垂直渐变"]) {
+        
+        // backgroundImage、barTintColor 的优先级比磨砂高，先把它们清理掉
+        self.tabBar.backgroundImage = nil;
+        self.tabBar.barTintColor = nil;
+        UINavigationBar *navigationBar = self.navigationController.navigationBar;
+        [navigationBar setBackgroundImage:nil forBarMetrics:UIBarMetricsDefault];
+        navigationBar.barTintColor = nil;
+        [navigationBar setNeedsLayout];
+        [navigationBar layoutIfNeeded];
+        
+        UIBlurEffect *effect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleLight];
+        
+        // 这里是“垂直渐变”的完整用法，四个属性与 UIVisualEffectView(QMUI) 上的同名属性一一对应，bar 只负责透传。注意渐变与纯色互斥，设置渐变会清掉之前设置的 qmui_effectForegroundColor
+        self.tabBar.qmui_effect = effect;
+        self.tabBar.qmui_effectForegroundGradientColors = [self gradientColors];
+        self.tabBar.qmui_effectForegroundGradientLocations = @[@0, @0.5, @1];
+        self.tabBar.qmui_effectForegroundGradientStartPoint = CGPointMake(0.5, 0);
+        self.tabBar.qmui_effectForegroundGradientEndPoint = CGPointMake(0.5, 1);
+        
+        navigationBar.qmui_effect = effect;
+        navigationBar.qmui_effectForegroundGradientColors = [self gradientColors];
+        navigationBar.qmui_effectForegroundGradientLocations = @[@0, @0.5, @1];
+        navigationBar.qmui_effectForegroundGradientStartPoint = CGPointMake(0.5, 0);
+        navigationBar.qmui_effectForegroundGradientEndPoint = CGPointMake(0.5, 1);
+        
+        if (!self.blurTestView) {
+            self.blurTestView = UIView.new;
+            self.blurTestView.backgroundColor = UIColor.qd_tintColor;
+            [self.tableView addSubview:self.blurTestView];
+            [self.view setNeedsLayout];
+        }
+        if (!self.blurTestView2) {
+            self.blurTestView2 = UIView.new;
+            self.blurTestView2.backgroundColor = UIColor.qd_tintColor;
+            [self.tableView addSubview:self.blurTestView2];
+            [self.view setNeedsLayout];
+        }
+    } else if ([title isEqualToString:@"渐变置 nil 可回退到纯色"]) {
+        
+        // 清除渐变后重新设置纯色，效果应该与改造前只使用 qmui_effectForegroundColor 的表现一致
+        self.tabBar.qmui_effectForegroundGradientColors = nil;
+        self.tabBar.qmui_effectForegroundGradientLocations = nil;
+        self.tabBar.qmui_effectForegroundColor = [UIColor.qd_tintColor colorWithAlphaComponent:.3];
+        
+        UINavigationBar *navigationBar = self.navigationController.navigationBar;
+        navigationBar.qmui_effectForegroundGradientColors = nil;
+        navigationBar.qmui_effectForegroundGradientLocations = nil;
+        navigationBar.qmui_effectForegroundColor = [UIColor.qd_tintColor colorWithAlphaComponent:.3];
     }
     
-    [self.tableView qmui_clearsSelection];
+    [self.tableView qmui_clearSelection];
+}
+
+/// 界面色 + 主题色，切换 Dark Mode 时由 QMUITheme 重新解析，用于验证渐变颜色能否跟随主题刷新。各段颜色记得带透明度，否则看不到背后的磨砂
+- (NSArray<UIColor *> *)gradientColors {
+    return @[[UIColor.qd_backgroundColor colorWithAlphaComponent:.9],
+             [UIColor.qd_tintColor colorWithAlphaComponent:.2],
+             [UIColor.qd_tintColor colorWithAlphaComponent:.6]];
 }
 
 @end

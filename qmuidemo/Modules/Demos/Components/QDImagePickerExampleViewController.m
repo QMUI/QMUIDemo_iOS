@@ -78,7 +78,12 @@ static QMUIAlbumContentType const kAlbumContentType = QMUIAlbumContentTypeAll;
     // 获取最近发送图片时使用过的相簿，如果有则直接进入该相簿
     [albumViewController pickLastAlbumGroupDirectlyIfCan];
     
-    [self presentViewController:navigationController animated:YES completion:NULL];
+    [self presentViewController:navigationController animated:YES completion:^{
+        // 有限访问（Limited）按已授权处理，但只能看到用户选择过的照片，这里提示用户可以去设置里扩展可访问的照片
+        if ([QMUIAssetsManager authorizationStatus] == QMUIAssetAuthorizationStatusLimited) {
+            [QMUITips showInfo:@"当前仅允许访问部分照片" detailText:@"可在“设置-隐私与安全性-照片”中选择更多照片" inView:navigationController.view hideAfterDelay:3];
+        }
+    }];
 }
 
 #pragma mark - <QMUITableViewDataSource,QMUITableViewDelegate>

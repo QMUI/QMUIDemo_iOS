@@ -1,0 +1,66 @@
+---
+description: 使用 OverrideImplementation / ExtendImplementation 等方式 hook 系统（UIKit 等）方法时的 pragma mark 标注与类名/方法名书写规范
+alwaysApply: true
+enabled: true
+updatedAt: 2026-11-02T00:00:00.000Z
+provider:
+---
+
+# 方法 Hook 书写规范
+
+适用场景：在本项目中通过 `OverrideImplementation`、`ExtendImplementation*` 等方式 hook 系统类（UIKit 等）的方法时。
+
+## 1. 每个 hook 上方必须用 pragma mark 标注完整方法名
+
+在每一处 hook 的紧邻上方，用一行 `#pragma mark` 写出被 hook 方法的完整签名，形如 `#pragma mark - -[类名 方法名]`（实例方法）或 `#pragma mark - +[类名 方法名]`（类方法），以便全局搜索"哪里 hook 了什么方法"，且以 pragma mark 的形式方便 IDE 里快速定位。
+
+注意 `#pragma mark -` 里的 `-` 是「画一条分隔线」的语法，后面紧跟的 `-[` / `+[` 才是方法签名本身，两者都要写，不要省略成 `#pragma mark -[类名 方法名]`。
+
+pragma mark 里**只写方法名本身**，不要附加"公开 / 私有""为什么这么拆"等解释性文字。需要解释的内容另起普通注释书写。
+
+## 2. 类名、方法名的书写方式
+
+- **公开的**类名 / 方法名：完整、直接书写。
+- **私有的**类名 / 方法名（如带下划线前缀、系统内部私有类）：用 `[NSString qmui_stringByConcat:...]` 把完整字符串拆成若干子串再拼接，避免二进制中出现完整的私有符号字符串，从而规避苹果对私有 API 的字符串扫描。
+  - 拆分风格参考 `UINavigationBar+QMUI.m` 中 `-[_UINavigationBarContentView didAddSubview:]` 的写法：把下划线单独成段、名字在语义边界处拆开。
+  - 注意「私有」与「有没有下划线前缀」是两回事，像 `UIButtonLabel` 这种无下划线前缀但未公开的类同样要拆分。
+  - pragma mark 标注里则始终写**完整**的类名 / 方法名（pragma 不会进入二进制，不受字符串扫描影响），只有代码里的字符串字面量才需要拆分。
+
+## 示例
+
+```objc
+#pragma mark - -[UIView _tintColorDidChange]
+SEL tintColorDidChangeSelector = NSSelectorFromString([NSString qmui_stringByConcat:@"_", @"tintColor", @"DidChange", nil]);
+if ([UIView instancesRespondToSelector:tintColorDidChangeSelector]) {
+    OverrideImplementation([UIView class], tintColorDidChangeSelector, ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
+        // ...
+    });
+}
+```
+
+```objc
+#pragma mark - -[_UITextContainerView drawRect:]
+qmuiTheme_hookTextRenderingDrawRect(NSClassFromString([NSString qmui_stringByConcat:@"_", @"UITextContainer", @"View", nil]));
+
+#pragma mark - -[_UITextLayoutFragmentView drawRect:]
+if (@available(iOS 16.0, *)) {
+    qmuiTheme_hookTextRenderingDrawRect(NSClassFromString([NSString qmui_stringByConcat:@"_", @"UITextLayoutFragment", @"View", nil]));
+}
+```
+
+```objc
+#pragma mark - -[UILabel drawTextInRect:]
+OverrideImplementation([UILabel class], @selector(drawTextInRect:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
+    // ...
+});
+```
+
+```objc
+#pragma mark - -[UIButtonLabel setAttributedText:]
+// UIButtonLabel 无下划线前缀但属于私有类，类名需要拆分；setAttributedText: 是 UILabel 的公开 API，直接用 @selector 书写
+OverrideImplementation(NSClassFromString([NSString qmui_stringByConcat:@"UIButton", @"Label", nil]), @selector(setAttributedText:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
+    // ...
+});
+```
+
+要点：`UIView`、`UILabel`、`drawRect:`、`drawTextInRect:`、`setAttributedText:` 是公开 API，直接写；`_tintColorDidChange`、`_UITextContainerView`、`_UITextLayoutFragmentView`、`UIButtonLabel` 是私有的，用 `qmui_stringByConcat:` 拆分拼接。

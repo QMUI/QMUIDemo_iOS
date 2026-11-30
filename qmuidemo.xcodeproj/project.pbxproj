@@ -10,6 +10,8 @@
 		08ACAA7122D66747008530C5 /* QDLargeTitlesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 08ACAA7022D66747008530C5 /* QDLargeTitlesViewController.m */; };
 		165F42F61ADB60180057EF6A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 165F42F51ADB60180057EF6A /* main.m */; };
 		165F42F91ADB60180057EF6A /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 165F42F81ADB60180057EF6A /* AppDelegate.m */; };
+		5D1E5C0A2F8A000000000003 /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 5D1E5C0A2F8A000000000002 /* SceneDelegate.m */; };
+		5D1E5C0A2F8A000000000013 /* QDCurrentViewControllerIndicator.m in Sources */ = {isa = PBXBuildFile; fileRef = 5D1E5C0A2F8A000000000012 /* QDCurrentViewControllerIndicator.m */; };
 		165F43011ADB60180057EF6A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 165F43001ADB60180057EF6A /* Images.xcassets */; };
 		165F43041ADB60180057EF6A /* LaunchScreen.xib in Resources */ = {isa = PBXBuildFile; fileRef = 165F43021ADB60180057EF6A /* LaunchScreen.xib */; };
 		165F435F1ADB71FF0057EF6A /* image1@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 165F43561ADB71FF0057EF6A /* image1@2x.png */; };
@@ -61,6 +63,8 @@
 		CDA1CC991EC1C34300AB8A0F /* QDThemeManager.m in Sources */ = {isa = PBXBuildFile; fileRef = CDA1CC981EC1C34300AB8A0F /* QDThemeManager.m */; };
 		CDA74F9C206BC1D000AE3830 /* QDMultipleDelegatesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = CDA74F9B206BC1D000AE3830 /* QDMultipleDelegatesViewController.m */; };
 		CDA9537C2814460300D0FF0E /* LookinConfig.m in Sources */ = {isa = PBXBuildFile; fileRef = CDA9537A2814460300D0FF0E /* LookinConfig.m */; };
+		CDAB00012ED0000100AB0001 /* UIView+LookinCustomDebug.m in Sources */ = {isa = PBXBuildFile; fileRef = CDAB00002ED0000100AB0001 /* UIView+LookinCustomDebug.m */; };
+		CDAD23392EC510200055E8C8 /* QDAttributedStringViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = CDAD23382EC5101D0055E8C8 /* QDAttributedStringViewController.m */; };
 		CDB58B252B46238F002D4894 /* QDLayouterViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = CDB58B242B46238F002D4894 /* QDLayouterViewController.m */; };
 		CDB8C9D01DCC815A00769DF0 /* QMUIConfigurationTemplate.m in Sources */ = {isa = PBXBuildFile; fileRef = CDB8C9381DCC815A00769DF0 /* QMUIConfigurationTemplate.m */; };
 		CDB8C9D11DCC815A00769DF0 /* QDCommonGridViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = CDB8C93B1DCC815A00769DF0 /* QDCommonGridViewController.m */; };
@@ -143,6 +147,9 @@
 		D021DE46205E889100FFA408 /* QDCellSizeKeyCacheViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D021DE45205E889100FFA408 /* QDCellSizeKeyCacheViewController.m */; };
 		D0283ECC20C2F2290090DD45 /* QDBadgeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D0283ECB20C2F2290090DD45 /* QDBadgeViewController.m */; };
 		D02A61D824FFCC5000E670D0 /* QDControlViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D02A61D724FFCC5000E670D0 /* QDControlViewController.m */; };
+		56DA78F24CDA4220BA4805F0 /* QDLiquidGlassControlsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = C835B267659B422694269B0F /* QDLiquidGlassControlsViewController.m */; };
+		79A2D813DCF746A6AECEA1CF /* QDTabAPIViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 249FAE5EAE8C4A319548E75E /* QDTabAPIViewController.m */; };
+		7F3B2A1C9E8D4F5A6B7C8D9E /* QDMenuViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5E1A7C3B9D2F4E6A8B0C1D2E /* QDMenuViewController.m */; };
 		D02F87F81EDBE8C300EE2CA8 /* QDFontViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D02F87F71EDBE8C300EE2CA8 /* QDFontViewController.m */; };
 		D03102B924AB1DE30095C232 /* QDTableViewCellSeparatorInsetsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D03102B824AB1DE30095C232 /* QDTableViewCellSeparatorInsetsViewController.m */; };
 		D03278342475367200DF8FF3 /* QMUIInteractiveDebugPanelItem.m in Sources */ = {isa = PBXBuildFile; fileRef = D03278332475367200DF8FF3 /* QMUIInteractiveDebugPanelItem.m */; };
@@ -151,6 +158,7 @@
 		D043E67A25783BA300D1E507 /* QMUIBackBarButton.m in Sources */ = {isa = PBXBuildFile; fileRef = D043E67825783BA300D1E507 /* QMUIBackBarButton.m */; };
 		D05086B424CF383B00963BCE /* QDNavigationBarSmoothEffectViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D05086B324CF383B00963BCE /* QDNavigationBarSmoothEffectViewController.m */; };
 		D05086B724CF567A00963BCE /* QDNavigationBottomAccessoryViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D05086B624CF567A00963BCE /* QDNavigationBottomAccessoryViewController.m */; };
+		0B1F0A2612111000000000A3 /* QDNavigationBarOverflowViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B1F0A2612111000000000A2 /* QDNavigationBarOverflowViewController.m */; };
 		D052631521EE080E00D4F57A /* QDConsoleViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D052631421EE080E00D4F57A /* QDConsoleViewController.m */; };
 		D062F65B22BCD4C700737AD2 /* QDThemeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D062F65922BCD4C700737AD2 /* QDThemeViewController.m */; };
 		D07610291EE292930048301B /* QDMarqueeLabelViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = D07610281EE292930048301B /* QDMarqueeLabelViewController.m */; };
@@ -233,6 +241,10 @@
 		165F42F51ADB60180057EF6A /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		165F42F71ADB60180057EF6A /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		165F42F81ADB60180057EF6A /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
+		5D1E5C0A2F8A000000000001 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
+		5D1E5C0A2F8A000000000002 /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
+		5D1E5C0A2F8A000000000011 /* QDCurrentViewControllerIndicator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDCurrentViewControllerIndicator.h; sourceTree = "<group>"; };
+		5D1E5C0A2F8A000000000012 /* QDCurrentViewControllerIndicator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDCurrentViewControllerIndicator.m; sourceTree = "<group>"; };
 		165F43001ADB60180057EF6A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
 		165F43031ADB60180057EF6A /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/LaunchScreen.xib; sourceTree = "<group>"; };
 		165F43561ADB71FF0057EF6A /* image1@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "image1@2x.png"; sourceTree = "<group>"; };
@@ -335,6 +347,10 @@
 		CDA74F9B206BC1D000AE3830 /* QDMultipleDelegatesViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDMultipleDelegatesViewController.m; sourceTree = "<group>"; };
 		CDA953792814460300D0FF0E /* LookinConfig.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LookinConfig.h; sourceTree = "<group>"; };
 		CDA9537A2814460300D0FF0E /* LookinConfig.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LookinConfig.m; sourceTree = "<group>"; };
+		CDAB00002ED0000100AB0001 /* UIView+LookinCustomDebug.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UIView+LookinCustomDebug.m"; sourceTree = "<group>"; };
+		CDAB00022ED0000100AB0001 /* UIView+LookinCustomDebug.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UIView+LookinCustomDebug.h"; sourceTree = "<group>"; };
+		CDAD23372EC50FF80055E8C8 /* QDAttributedStringViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDAttributedStringViewController.h; sourceTree = "<group>"; };
+		CDAD23382EC5101D0055E8C8 /* QDAttributedStringViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDAttributedStringViewController.m; sourceTree = "<group>"; };
 		CDB58B232B46238E002D4894 /* QDLayouterViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDLayouterViewController.h; sourceTree = "<group>"; };
 		CDB58B242B46238F002D4894 /* QDLayouterViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDLayouterViewController.m; sourceTree = "<group>"; };
 		CDB8C9371DCC815A00769DF0 /* QMUIConfigurationTemplate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = QMUIConfigurationTemplate.h; sourceTree = "<group>"; };
@@ -491,6 +507,12 @@
 		D0283ECB20C2F2290090DD45 /* QDBadgeViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDBadgeViewController.m; sourceTree = "<group>"; };
 		D02A61D624FFCC5000E670D0 /* QDControlViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDControlViewController.h; sourceTree = "<group>"; };
 		D02A61D724FFCC5000E670D0 /* QDControlViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDControlViewController.m; sourceTree = "<group>"; };
+		3EEEF19464AF469AB481FD5A /* QDLiquidGlassControlsViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDLiquidGlassControlsViewController.h; sourceTree = "<group>"; };
+		C835B267659B422694269B0F /* QDLiquidGlassControlsViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDLiquidGlassControlsViewController.m; sourceTree = "<group>"; };
+		71B881A115614822A39492FF /* QDTabAPIViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDTabAPIViewController.h; sourceTree = "<group>"; };
+		249FAE5EAE8C4A319548E75E /* QDTabAPIViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDTabAPIViewController.m; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5C /* QDMenuViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDMenuViewController.h; sourceTree = "<group>"; };
+		5E1A7C3B9D2F4E6A8B0C1D2E /* QDMenuViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDMenuViewController.m; sourceTree = "<group>"; };
 		D02F87F61EDBE8C200EE2CA8 /* QDFontViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = QDFontViewController.h; sourceTree = "<group>"; };
 		D02F87F71EDBE8C300EE2CA8 /* QDFontViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = QDFontViewController.m; sourceTree = "<group>"; };
 		D03102B724AB1DE30095C232 /* QDTableViewCellSeparatorInsetsViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDTableViewCellSeparatorInsetsViewController.h; sourceTree = "<group>"; };
@@ -507,6 +529,8 @@
 		D05086B324CF383B00963BCE /* QDNavigationBarSmoothEffectViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDNavigationBarSmoothEffectViewController.m; sourceTree = "<group>"; };
 		D05086B524CF567A00963BCE /* QDNavigationBottomAccessoryViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDNavigationBottomAccessoryViewController.h; sourceTree = "<group>"; };
 		D05086B624CF567A00963BCE /* QDNavigationBottomAccessoryViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDNavigationBottomAccessoryViewController.m; sourceTree = "<group>"; };
+		0B1F0A2612111000000000A1 /* QDNavigationBarOverflowViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDNavigationBarOverflowViewController.h; sourceTree = "<group>"; };
+		0B1F0A2612111000000000A2 /* QDNavigationBarOverflowViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDNavigationBarOverflowViewController.m; sourceTree = "<group>"; };
 		D052631321EE080E00D4F57A /* QDConsoleViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QDConsoleViewController.h; sourceTree = "<group>"; };
 		D052631421EE080E00D4F57A /* QDConsoleViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QDConsoleViewController.m; sourceTree = "<group>"; };
 		D062F65922BCD4C700737AD2 /* QDThemeViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = QDThemeViewController.m; sourceTree = "<group>"; };
@@ -588,6 +612,8 @@
 				CDFE9573293FA58A007AE1AA /* qmuidemo.entitlements */,
 				165F42F71ADB60180057EF6A /* AppDelegate.h */,
 				165F42F81ADB60180057EF6A /* AppDelegate.m */,
+				5D1E5C0A2F8A000000000001 /* SceneDelegate.h */,
+				5D1E5C0A2F8A000000000002 /* SceneDelegate.m */,
 				165F43001ADB60180057EF6A /* Images.xcassets */,
 				4CD323972109B362007033C9 /* Localizable.strings */,
 				165F43021ADB60180057EF6A /* LaunchScreen.xib */,
@@ -683,6 +709,8 @@
 			children = (
 				CDA953792814460300D0FF0E /* LookinConfig.h */,
 				CDA9537A2814460300D0FF0E /* LookinConfig.m */,
+				CDAB00022ED0000100AB0001 /* UIView+LookinCustomDebug.h */,
+				CDAB00002ED0000100AB0001 /* UIView+LookinCustomDebug.m */,
 			);
 			path = LookinConfig;
 			sourceTree = "<group>";
@@ -746,6 +774,8 @@
 			children = (
 				CDB8C9491DCC815A00769DF0 /* QDCommonUI.h */,
 				CDB8C94A1DCC815A00769DF0 /* QDCommonUI.m */,
+				5D1E5C0A2F8A000000000011 /* QDCurrentViewControllerIndicator.h */,
+				5D1E5C0A2F8A000000000012 /* QDCurrentViewControllerIndicator.m */,
 				CDB8C94B1DCC815A00769DF0 /* QDUIHelper.h */,
 				CDB8C94C1DCC815A00769DF0 /* QDUIHelper.m */,
 				CDB8C94D1DCC815A00769DF0 /* UIImageEffects.h */,
@@ -864,6 +894,8 @@
 				CDB8C9781DCC815A00769DF0 /* Animation */,
 				CDB8C98F1DCC815A00769DF0 /* QDAllSystemFontsViewController.h */,
 				CDB8C9901DCC815A00769DF0 /* QDAllSystemFontsViewController.m */,
+				CDAD23372EC50FF80055E8C8 /* QDAttributedStringViewController.h */,
+				CDAD23382EC5101D0055E8C8 /* QDAttributedStringViewController.m */,
 				D0AF788F257E6D2F006436A7 /* QDBackBarButtonViewController.h */,
 				D0AF7890257E6D2F006436A7 /* QDBackBarButtonViewController.m */,
 				CD0ADF6A2729999C002A1A54 /* QDDropdownNotificationViewController.h */,
@@ -878,6 +910,8 @@
 				D05086B324CF383B00963BCE /* QDNavigationBarSmoothEffectViewController.m */,
 				D05086B524CF567A00963BCE /* QDNavigationBottomAccessoryViewController.h */,
 				D05086B624CF567A00963BCE /* QDNavigationBottomAccessoryViewController.m */,
+				0B1F0A2612111000000000A1 /* QDNavigationBarOverflowViewController.h */,
+				0B1F0A2612111000000000A2 /* QDNavigationBarOverflowViewController.m */,
 				D043E67625783BA300D1E507 /* QMUIBackBarButton */,
 				CD0ADF662729394A002A1A54 /* QMUIDropdownNotification */,
 				D03278312475365E00DF8FF3 /* QMUIInteractiveDebugger */,
@@ -925,6 +959,12 @@
 				CDB8C9A51DCC815A00769DF0 /* QDColorViewController.m */,
 				D02A61D624FFCC5000E670D0 /* QDControlViewController.h */,
 				D02A61D724FFCC5000E670D0 /* QDControlViewController.m */,
+				3EEEF19464AF469AB481FD5A /* QDLiquidGlassControlsViewController.h */,
+				C835B267659B422694269B0F /* QDLiquidGlassControlsViewController.m */,
+				71B881A115614822A39492FF /* QDTabAPIViewController.h */,
+				249FAE5EAE8C4A319548E75E /* QDTabAPIViewController.m */,
+				A1B2C3D4E5F60718293A4B5C /* QDMenuViewController.h */,
+				5E1A7C3B9D2F4E6A8B0C1D2E /* QDMenuViewController.m */,
 				CDB8C9AA1DCC815A00769DF0 /* QDFoldCollectionViewLayout.h */,
 				CDB8C9AB1DCC815A00769DF0 /* QDFoldCollectionViewLayout.m */,
 				D02F87F61EDBE8C200EE2CA8 /* QDFontViewController.h */,
@@ -1265,6 +1305,7 @@
 				CDB8C9F91DCC815A00769DF0 /* QDAllSystemFontsViewController.m in Sources */,
 				CD1A8AA11EC4012400B81693 /* QMUIConfigurationTemplateGrass.m in Sources */,
 				D05086B724CF567A00963BCE /* QDNavigationBottomAccessoryViewController.m in Sources */,
+				0B1F0A2612111000000000A3 /* QDNavigationBarOverflowViewController.m in Sources */,
 				CD05C20C2750D70F0001C5E0 /* QDBlurEffectViewController.m in Sources */,
 				CDB8C9E01DCC815A00769DF0 /* QDGridViewController.m in Sources */,
 				CDB8C9D41DCC815A00769DF0 /* QDCommonTableViewController.m in Sources */,
@@ -1289,9 +1330,11 @@
 				CDB8C9DA1DCC815A00769DF0 /* UIImageEffects.m in Sources */,
 				CD9D6EC6211064060004E222 /* QDCAAnimationViewController.m in Sources */,
 				CDA9537C2814460300D0FF0E /* LookinConfig.m in Sources */,
+				CDAB00012ED0000100AB0001 /* UIView+LookinCustomDebug.m in Sources */,
 				D05086B424CF383B00963BCE /* QDNavigationBarSmoothEffectViewController.m in Sources */,
 				CD4EA4B72275D5C200A55066 /* QDImageViewViewController.m in Sources */,
 				CDC73B452942344F00F1D584 /* QDTableViewCellReorderStyleViewController.m in Sources */,
+				CDAD23392EC510200055E8C8 /* QDAttributedStringViewController.m in Sources */,
 				CD1A8AA41EC4045500B81693 /* QMUIConfigurationTemplatePinkRose.m in Sources */,
 				D004543224B6014B00F723E0 /* QDStyleSelectableTableViewController.m in Sources */,
 				CD18BD8521871DCE00E2A4E6 /* QDNavigationBarScrollingSnapAnimatorViewController.m in Sources */,
@@ -1303,6 +1346,8 @@
 				CD4A05F220288980000159E9 /* QDNavigationTransitionViewController.m in Sources */,
 				CDB8C9FE1DCC815A00769DF0 /* QDChangeNavBarStyleViewController.m in Sources */,
 				165F42F91ADB60180057EF6A /* AppDelegate.m in Sources */,
+				5D1E5C0A2F8A000000000003 /* SceneDelegate.m in Sources */,
+				5D1E5C0A2F8A000000000013 /* QDCurrentViewControllerIndicator.m in Sources */,
 				CDB8C9EC1DCC815A00769DF0 /* QDSaveVideoToSpecifiedAlbumViewController.m in Sources */,
 				CDB8C9FC1DCC815A00769DF0 /* QDAlertController.m in Sources */,
 				CDB8CA0E1DCC815A00769DF0 /* QDNavigationListViewController.m in Sources */,
@@ -1335,6 +1380,9 @@
 				CDB8CA061DCC815A00769DF0 /* QDFoldCollectionViewLayout.m in Sources */,
 				CDB8C9DE1DCC815A00769DF0 /* QDEmotionsViewController.m in Sources */,
 				D02A61D824FFCC5000E670D0 /* QDControlViewController.m in Sources */,
+				56DA78F24CDA4220BA4805F0 /* QDLiquidGlassControlsViewController.m in Sources */,
+				79A2D813DCF746A6AECEA1CF /* QDTabAPIViewController.m in Sources */,
+				7F3B2A1C9E8D4F5A6B7C8D9E /* QDMenuViewController.m in Sources */,
 				165F42F61ADB60180057EF6A /* main.m in Sources */,
 				CDB8C9D81DCC815A00769DF0 /* QDCommonUI.m in Sources */,
 				08ACAA7122D66747008530C5 /* QDLargeTitlesViewController.m in Sources */,
@@ -1503,7 +1551,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = "";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -1552,7 +1600,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1584,12 +1632,12 @@
 				GCC_PREFIX_HEADER = ./qmuidemo/PrefixHeader.pch;
 				HEADER_SEARCH_PATHS = "";
 				INFOPLIST_FILE = qmuidemo/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.8.0;
+				MARKETING_VERSION = 5.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -1634,12 +1682,12 @@
 				GCC_PREFIX_HEADER = ./qmuidemo/PrefixHeader.pch;
 				HEADER_SEARCH_PATHS = "";
 				INFOPLIST_FILE = qmuidemo/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.8.0;
+				MARKETING_VERSION = 5.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -1670,7 +1718,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = QMUIDemoUITests/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1698,7 +1746,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = QMUIDemoUITests/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1731,7 +1779,7 @@
 				ENABLE_BITCODE = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = QMUIKeyboard/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1766,7 +1814,7 @@
 				ENABLE_BITCODE = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = QMUIKeyboard/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

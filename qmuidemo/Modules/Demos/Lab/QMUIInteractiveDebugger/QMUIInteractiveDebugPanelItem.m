@@ -239,38 +239,21 @@
         [_menuButton setImage:[triangle imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] forState:UIControlStateHighlighted];
         _menuButton.imagePosition = QMUIButtonImagePositionRight;
         _menuButton.spacingBetweenImageAndTitle = 4;
-        if (@available(iOS 14.0, *)) {
-            self.didAddBlock = ^(QMUIInteractiveDebugPanelEnumItem * _Nonnull item, UIView * _Nonnull containerView) {
-                item.menuButton.showsMenuAsPrimaryAction = YES;
-                if (@available(iOS 15.0, *)) {
-                    item.menuButton.menu = [UIMenu menuWithTitle:item.title image:nil identifier:nil options:UIMenuOptionsSingleSelection children:[items qmui_mapWithBlock:^id _Nonnull(NSString * _Nonnull aItem, NSInteger index) {
-                        UIAction *a = [UIAction actionWithTitle:aItem image:nil identifier:nil handler:^(__kindof UIAction * _Nonnull action) {
-                            [weakSelf.menuButton setTitle:action.title forState:UIControlStateNormal];
-                            if (weakSelf.valueSetter2) {
-                                weakSelf.valueSetter2(weakSelf.menuButton, weakSelf.extraObject);
-                            }
-                        }];
-                        if ([item.menuButton.currentTitle isEqualToString:aItem]) {
-                            a.state = UIMenuElementStateOn;
-                        }
-                        return a;
-                    }]];
-                } else {
-                    // 低于 iOS 15 处理选择不太方便，干脆不支持算了
-                    item.menuButton.menu = [UIMenu menuWithChildren:[items qmui_mapWithBlock:^id _Nonnull(NSString * _Nonnull aItem, NSInteger index) {
-                        return [UIAction actionWithTitle:aItem image:nil identifier:nil handler:^(__kindof UIAction * _Nonnull action) {
-                            [weakSelf.menuButton setTitle:action.title forState:UIControlStateNormal];
-                            if (weakSelf.valueSetter2) {
-                                weakSelf.valueSetter2(weakSelf.menuButton, weakSelf.extraObject);
-                            }
-                        }];
-                    }]];
+        self.didAddBlock = ^(QMUIInteractiveDebugPanelEnumItem * _Nonnull item, UIView * _Nonnull containerView) {
+            item.menuButton.showsMenuAsPrimaryAction = YES;
+            item.menuButton.menu = [UIMenu menuWithTitle:item.title image:nil identifier:nil options:UIMenuOptionsSingleSelection children:[items qmui_mapWithBlock:^id _Nonnull(NSString * _Nonnull aItem, NSInteger index) {
+                UIAction *a = [UIAction actionWithTitle:aItem image:nil identifier:nil handler:^(__kindof UIAction * _Nonnull action) {
+                    [weakSelf.menuButton setTitle:action.title forState:UIControlStateNormal];
+                    if (weakSelf.valueSetter2) {
+                        weakSelf.valueSetter2(weakSelf.menuButton, weakSelf.extraObject);
+                    }
+                }];
+                if ([item.menuButton.currentTitle isEqualToString:aItem]) {
+                    a.state = UIMenuElementStateOn;
                 }
-            };
-        } else {
-            _menuButton.enabled = NO;
-            [_menuButton setTitle:@"仅支持 iOS 14+" forState:UIControlStateNormal];
-        }
+                return a;
+            }]];
+        };
     }
     return self;
 }
